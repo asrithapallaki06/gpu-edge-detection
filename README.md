@@ -10,43 +10,63 @@ FastAPI service in Docker.
 
 ## Why I built this
 
-I first did this as a class assignment, and my U-Net never got trained. I only had a laptop, so
-it ran on random weights and the comparison didn't mean much. This version trains it properly on a
-GPU and asks two questions: how much better is a learned model than the classic algorithms, and
-what does that accuracy cost in speed and power?
+I first did this as a class assignment, and my U-Net never got trained, so the comparison didn't
+mean much. [Your reason for coming back to it, in your words.] This version trains it properly
+on a GPU and asks two questions: how much better is a learned model than the classic
+algorithms, and what does that accuracy cost in speed and power?
 
 ## Results
 
-All numbers come from `python -m edgebench.run` on a [GPU] in Google Colab.
+All numbers come from `python -m edgebench.run` on an NVIDIA Tesla T4 in Google Colab. Training
+took 40 epochs and 16 minutes.
 
 ### Accuracy (BSDS500 test set, 200 images)
 
 | Method | ODS F-score | Precision | Recall |
 | --- | ---: | ---: | ---: |
-| Canny | [X] | [X] | [X] |
-| Sobel | [X] | [X] | [X] |
-| U-Net (mine) | **[X]** | [X] | [X] |
+| Canny | 0.622 | 0.545 | 0.723 |
+| Sobel | 0.631 | 0.537 | 0.764 |
+| U-Net (mine) | **0.774** | **0.812** | 0.740 |
 
 ### Speed (one 321 x 481 image)
 
 | Method | Time |
 | --- | ---: |
-| Canny, CPU | [X] ms |
-| Sobel, CPU | [X] ms |
-| U-Net, CPU | [X] ms |
-| U-Net, GPU FP32 | [X] ms |
-| U-Net, GPU FP16 + TensorRT | [X] ms |
+| Canny, CPU | 1.0 ms |
+| Sobel, CPU | 1.9 ms |
+| U-Net, CPU | 939 ms |
+| U-Net, GPU FP32 | 21.2 ms |
+| U-Net, GPU FP16 | 10.5 ms |
+
+Compiling the FP16 model with TensorRT made it another **2.5x faster**, and its outputs differ from
+PyTorch's by at most 0.0055 (on a 0 to 1 scale).
 
 ### Throughput on the GPU
 
 | Precision | Batch | Images/sec | Power | Images per joule |
 | --- | ---: | ---: | ---: | ---: |
-| FP32 | 1 | [X] | [X] W | [X] |
-| FP32 | 32 | [X] | [X] W | [X] |
-| FP16 | 1 | [X] | [X] W | [X] |
-| FP16 | 32 | [X] | [X] W | [X] |
+| FP32 | 1 | 47.2 | 62.5 W | 0.76 |
+| FP32 | 8 | 44.2 | 66.2 W | 0.67 |
+| FP32 | 32 | 53.3 | 66.2 W | 0.81 |
+| FP16 | 1 | 95.5 | 62.6 W | 1.53 |
+| FP16 | 8 | **105.2** | 67.4 W | **1.56** |
+| FP16 | 32 | 98.8 | 66.8 W | 1.48 |
 
-[One or two sentences on what surprised you once the numbers are in.]
+## What I learned
+
+- **The U-Net wins on precision, not recall.** All three methods find about the same share of the
+  real edges (recall 0.72 to 0.76). The difference is false alarms: Canny and Sobel also fire on
+  texture like grass, fabric and water, so only about 54% of what they mark is a real boundary.
+  For the U-Net it's 81%, because it learned which edges people actually trace.
+- **Precision mattered more than batch size.** I expected bigger batches to speed up the GPU a
+  lot, but going from 1 to 32 images only moved FP32 from 47 to 53 images per second. One
+  321 x 481 image already keeps the T4 busy. Switching to FP16 doubled throughput at the same
+  power, so it also doubled images per joule, because the T4's tensor cores work in FP16.
+- **TensorRT added another 2.5x** on top of FP16 by fusing layers and choosing kernels for this
+  exact GPU, with almost no change to the output.
+- **The cost of accuracy is real.** The U-Net is 24% more accurate than Canny but takes 21 ms on a
+  GPU versus 1 ms for Canny on a CPU. For a phone app or a tight real-time loop, Canny can still be
+  the right choice.
 
 ## How it works
 
