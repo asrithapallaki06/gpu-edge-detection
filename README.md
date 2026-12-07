@@ -11,9 +11,7 @@ FastAPI service in Docker.
 ## Why I built this
 
 I first did this as a class assignment, and my U-Net never got trained, so the comparison didn't
-mean much. [Your reason for coming back to it, in your words.] This version trains it properly
-on a GPU and asks two questions: how much better is a learned model than the classic
-algorithms, and what does that accuracy cost in speed and power?
+mean much. I came back to it because it bothered me that I never saw what the trained model could do, and because I'd gotten interested in how models actually run on GPUs, not just how accurate they are. This version trains it properly on a GPU and asks two questions: how much better is a learned model than the classic algorithms, and what does that accuracy cost in speed and power?
 
 ## Results
 

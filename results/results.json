@@ -1,0 +1,107 @@
+{
+  "gpu": "Tesla T4",
+  "cpu": "x86_64",
+  "torch": "2.15.0+cu132",
+  "accuracy": {
+    "Canny": {
+      "ods_f": 0.622,
+      "precision": 0.545,
+      "recall": 0.723,
+      "threshold": 0.38
+    },
+    "Sobel": {
+      "ods_f": 0.631,
+      "precision": 0.537,
+      "recall": 0.764,
+      "threshold": 0.22
+    },
+    "U-Net": {
+      "ods_f": 0.774,
+      "precision": 0.812,
+      "recall": 0.74,
+      "threshold": 0.3
+    }
+  },
+  "speed_single_image": {
+    "Canny (CPU)": {
+      "median_ms": 1.06,
+      "p95_ms": 1.39
+    },
+    "Sobel (CPU)": {
+      "median_ms": 1.91,
+      "p95_ms": 2.07
+    },
+    "U-Net FP32 (CPU)": {
+      "median_ms": 964.14,
+      "p95_ms": 1356.27
+    }
+  },
+  "gpu_batch_precision": [
+    {
+      "precision": "FP32",
+      "batch": 1,
+      "median_ms": 21.02,
+      "p95_ms": 21.76,
+      "images_per_sec": 47.6,
+      "avg_power_w": 62.3,
+      "images_per_joule": 0.76
+    },
+    {
+      "precision": "FP32",
+      "batch": 8,
+      "median_ms": 177.96,
+      "p95_ms": 183.25,
+      "images_per_sec": 45.0,
+      "avg_power_w": 66.3,
+      "images_per_joule": 0.68
+    },
+    {
+      "precision": "FP32",
+      "batch": 32,
+      "median_ms": 599.27,
+      "p95_ms": 646.9,
+      "images_per_sec": 53.4,
+      "avg_power_w": 66.2,
+      "images_per_joule": 0.81
+    },
+    {
+      "precision": "FP16",
+      "batch": 1,
+      "median_ms": 10.48,
+      "p95_ms": 14.43,
+      "images_per_sec": 95.4,
+      "avg_power_w": 58.6,
+      "images_per_joule": 1.63
+    },
+    {
+      "precision": "FP16",
+      "batch": 8,
+      "median_ms": 75.76,
+      "p95_ms": 76.96,
+      "images_per_sec": 105.6,
+      "avg_power_w": 66.6,
+      "images_per_joule": 1.59
+    },
+    {
+      "precision": "FP16",
+      "batch": 32,
+      "median_ms": 323.62,
+      "p95_ms": 324.98,
+      "images_per_sec": 98.9,
+      "avg_power_w": 66.7,
+      "images_per_joule": 1.48
+    }
+  ],
+  "tensorrt": {
+    "pytorch_fp16": {
+      "median_ms": 10.46,
+      "p95_ms": 10.66
+    },
+    "tensorrt_fp16": {
+      "median_ms": 4.19,
+      "p95_ms": 4.97
+    },
+    "speedup": 2.5,
+    "max_output_difference": 0.0055
+  }
+}
