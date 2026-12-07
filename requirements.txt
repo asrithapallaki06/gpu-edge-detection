@@ -1,0 +1,6 @@
+torch>=2.4
+numpy
+opencv-python-headless
+scipy
+scikit-image
+matplotlib
